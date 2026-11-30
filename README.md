@@ -28,7 +28,8 @@ JSON-LD expansion is available on demand.
 ## Compatibility matrix
 | Client         | API                                                                    |
 |----------------|------------------------------------------------------------------------|
-| 0.11.x, 0.12.x | **Management** v4<br>**Identity Hub** v1                               |
+| 0.12.x         | **Management** v4/v5<br>**Identity Hub** v1                            |
+| 0.11.x         | **Management** v4<br>**Identity Hub** v1                               |
 | 0.10.x         | **Management** v3/v4<br>**Identity Hub** v1-beta                       |
 | 0.10.x         | **Management** v3/v4<br>**Identity Hub** v1-beta                       |
 | 0.9.x          | **Management** v3<br>**Catalog** v1-alpha<br>**Identity Hub** v1-alpha |
@@ -130,6 +131,41 @@ const result = await client.management.assets.create(context, {
   }
 });
 ```
+
+### Management API v5
+
+Management API v5 scopes every resource to a participant context
+(`/v5/participants/{participantContextId}/...`), so the participant context id has to be set together with the
+version:
+
+```ts
+const client = new EdcConnectorClient.Builder()
+  .authorization("Authorization", "Bearer <token>")
+  .managementUrl("https://edc.think-it.io/management")
+  .managementApiVersion("v5")
+  .participantContextId("participant-context-id")
+  .build();
+
+await client.management.assets.queryAll(); // POST /v5/participants/participant-context-id/assets/request
+```
+
+The participant context id can also be passed with `createContext`, to address different participants with the same
+client:
+
+```ts
+const context = EdcConnectorClient.createContext({
+  addresses: { management: "https://edc.think-it.io/management" },
+  managementApiVersion: "v5",
+  participantContextId: "another-participant-context-id",
+});
+
+await client.management.assets.queryAll(undefined, context);
+```
+
+Differences from v4:
+
+- `dataplanes.list()` uses the v5 query endpoint, and `dataplanes.queryAll(query)` is available (v5 only);
+- the secrets API does not exist in v5: `secrets` calls fail when the client is configured for v5.
 
 ### Customizing the JSON-LD Context
 

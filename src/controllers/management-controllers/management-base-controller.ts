@@ -3,14 +3,53 @@ import { MANAGEMENT_V2_CONTEXT } from "../../entities";
 import { withLegacyAccessors } from "../../entities/jsonld/legacy-accessors";
 import { Inner, InnerRequest } from "../../inner";
 
+/**
+ * First management API version whose resources are scoped to a participant
+ * context (`/v5/participants/{participantContextId}/...`).
+ */
+const PARTICIPANT_SCOPED_MANAGEMENT_API_VERSION = 5;
+
+/**
+ * Tells whether the given management API version (e.g. `"v5"`) scopes its
+ * resources to a participant context.
+ */
+export function isParticipantScopedManagementApi(
+  managementApiVersion: string,
+): boolean {
+  const match = /^v(\d+)/.exec(managementApiVersion);
+  return (
+    match !== null &&
+    Number(match[1]) >= PARTICIPANT_SCOPED_MANAGEMENT_API_VERSION
+  );
+}
+
 class ManagementRequestHelper {
   constructor(
     private readonly resourcePath: string,
     private readonly defaultContext?: EdcConnectorClientContext,
   ) {}
 
-  getBasePath({ managementApiVersion }: EdcConnectorClientContext): string {
-    return `/${managementApiVersion}/${this.resourcePath}`;
+  getBasePath({
+    managementApiVersion,
+    participantContextId,
+  }: EdcConnectorClientContext): string {
+    if (!isParticipantScopedManagementApi(managementApiVersion)) {
+      return `/${managementApiVersion}/${this.resourcePath}`;
+    }
+
+    if (!participantContextId) {
+      throw new Error(
+        `'participantContextId' has not been set on the client, but it is required by management API ${managementApiVersion}`,
+      );
+    }
+
+    return `/${managementApiVersion}/participants/${encodeURIComponent(participantContextId)}/${this.resourcePath}`;
+  }
+
+  isParticipantScoped({
+    managementApiVersion,
+  }: EdcConnectorClientContext): boolean {
+    return isParticipantScopedManagementApi(managementApiVersion);
   }
 
   getActualContext(

@@ -5,9 +5,7 @@ import {
 } from "./entities";
 
 export type ManagementJsonLdContext =
-  | string
-  | string[]
-  | Record<string, unknown>;
+  string | string[] | Record<string, unknown>;
 
 export class EdcConnectorClientContext implements Addresses {
   #authorization: Record<string, string> | undefined;
@@ -16,6 +14,7 @@ export class EdcConnectorClientContext implements Addresses {
   #identityApiVersion: string;
   #managementJsonLdContext: ManagementJsonLdContext | undefined;
   #cachedJsonLdContexts: Record<string, object>;
+  #participantContextId: string | undefined;
 
   constructor(
     addresses: Addresses,
@@ -24,6 +23,7 @@ export class EdcConnectorClientContext implements Addresses {
     authorization?: Record<string, string>,
     managementJsonLdContext?: ManagementJsonLdContext,
     cachedJsonLdContexts: Record<string, object> = {},
+    participantContextId?: string,
   ) {
     this.#authorization = authorization;
     this.#addresses = addresses;
@@ -31,6 +31,7 @@ export class EdcConnectorClientContext implements Addresses {
     this.#identityApiVersion = identityApiVersion;
     this.#managementJsonLdContext = managementJsonLdContext;
     this.#cachedJsonLdContexts = cachedJsonLdContexts;
+    this.#participantContextId = participantContextId;
   }
 
   get default(): string {
@@ -70,6 +71,14 @@ export class EdcConnectorClientContext implements Addresses {
 
   get cachedJsonLdContexts(): Record<string, object> {
     return this.#cachedJsonLdContexts;
+  }
+
+  /**
+   * The participant context the management API v5 (and later) calls are
+   * scoped to (`/v5/participants/{participantContextId}/...`).
+   */
+  get participantContextId(): string | undefined {
+    return this.#participantContextId;
   }
 
   get addresses() {
