@@ -20,6 +20,7 @@ export type ContextInput = {
   authorization?: Record<string, string> | undefined;
   managementJsonLdContext?: ManagementJsonLdContext;
   cachedJsonLdContexts?: Record<string, object>;
+  participantContextId?: string;
 };
 
 const apiTokenSymbol = Symbol("[#apiToken]");
@@ -30,6 +31,7 @@ const identityApiVersionSymbol = Symbol("[#identityApiVersion]");
 const authorization = Symbol("[#authorization]");
 const managementJsonLdContextSymbol = Symbol("[#managementJsonLdContext]");
 const cachedJsonLdContextsSymbol = Symbol("[#cachedJsonLdContexts]");
+const participantContextIdSymbol = Symbol("[#participantContextId]");
 
 class Builder<T extends Record<string, EdcController> = {}> {
   #instance = new EdcConnectorClient();
@@ -40,6 +42,7 @@ class Builder<T extends Record<string, EdcController> = {}> {
   [authorization]?: Record<string, string>;
   [managementJsonLdContextSymbol]?: ManagementJsonLdContext;
   [cachedJsonLdContextsSymbol]: Record<string, object> = {};
+  [participantContextIdSymbol]?: string;
 
   /**
    * @deprecated use authorization instead
@@ -84,6 +87,16 @@ class Builder<T extends Record<string, EdcController> = {}> {
     return this;
   }
 
+  /**
+   * Sets the participant context the management API calls are scoped to.
+   * Required by management API v5, where every resource lives under
+   * `/v5/participants/{participantContextId}`.
+   */
+  participantContextId(participantContextId: string): this {
+    this[participantContextIdSymbol] = participantContextId;
+    return this;
+  }
+
   managementJsonLdContext(contextUrl: ManagementJsonLdContext): this {
     this[managementJsonLdContextSymbol] = contextUrl;
     return this;
@@ -122,6 +135,7 @@ class Builder<T extends Record<string, EdcController> = {}> {
       identityApiVersion: this[identityApiVersionSymbol],
       managementJsonLdContext: this[managementJsonLdContextSymbol],
       cachedJsonLdContexts: this[cachedJsonLdContextsSymbol],
+      participantContextId: this[participantContextIdSymbol],
     });
 
     return this.#instance as EdcConnectorClient & T;
@@ -204,6 +218,7 @@ export class EdcConnectorClient {
       authorization,
       managementJsonLdContext,
       cachedJsonLdContexts,
+      participantContextId,
     }: ContextInput = {
       addresses: {},
     },
@@ -215,6 +230,7 @@ export class EdcConnectorClient {
       authorization,
       managementJsonLdContext,
       cachedJsonLdContexts,
+      participantContextId,
     );
   }
 
