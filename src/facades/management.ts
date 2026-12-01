@@ -6,6 +6,7 @@ import {
   ContractDefinitionController,
   ContractNegotiationController,
   DataplaneController,
+  PartnerController,
   PolicyDefinitionController,
   SecretController,
   TransferProcessController,
@@ -45,6 +46,13 @@ export class ManagementController extends EdcController {
 
   get dataplanes() {
     return new DataplaneController(this.inner, this.context);
+  }
+
+  /**
+   * Partners API, only available since management API v5.
+   */
+  get partners(): PartnerController {
+    return new PartnerController(this.inner, this.context);
   }
 
   get secrets(): SecretController {
