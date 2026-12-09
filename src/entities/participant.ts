@@ -1,3 +1,5 @@
+import { DIDService } from "./DID";
+
 export interface Participant {
   apiTokenAlias: string;
   createdAt: number;
@@ -30,11 +32,7 @@ export interface ParticipantInput {
   };
   participantId: string;
   roles: string[];
-  serviceEndpoints: {
-    id: string;
-    serviceEndpoint: string;
-    type: string;
-  }[];
+  serviceEndpoints: DIDService[];
 }
 
 export interface ParticipantRoleResponse {

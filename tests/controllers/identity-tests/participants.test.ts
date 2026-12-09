@@ -58,13 +58,10 @@ describe("Participants", () => {
       },
       participantId: "string",
       roles: ["string"],
-      serviceEndpoints: [
-        {
-          id: "string",
-          serviceEndpoint: "string",
-          type: "string",
-        },
-      ],
+      // the published spec types a service's `type` and `serviceEndpoint` as
+      // `object`, which no DID Core value of `type` matches, so the mock
+      // server would reject any service entry
+      serviceEndpoints: [],
     });
 
     expect(participant).not.toBeNull();
