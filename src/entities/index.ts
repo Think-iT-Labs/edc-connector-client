@@ -15,6 +15,7 @@ export * from "./health";
 export * from "./id-response";
 export * from "./jsonld";
 export { JsonLdService } from "../json-ld-service";
+export * from "./partner";
 export * from "./policy-definition";
 export * from "./policy-evaluation-plan";
 export * from "./policy";

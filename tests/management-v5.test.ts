@@ -200,6 +200,31 @@ describe("management API v5", () => {
       (m) => m.dataplanes.delete("dp1"),
     ],
     [
+      "partners.create",
+      "post",
+      "/partners",
+      (m) => m.partners.create(anyInput),
+    ],
+    [
+      "partners.queryAll",
+      "post",
+      "/partners/request",
+      (m) => m.partners.queryAll(),
+    ],
+    ["partners.get", "get", "/partners/p1", (m) => m.partners.get("p1")],
+    [
+      "partners.update",
+      "put",
+      "/partners/p1",
+      (m) => m.partners.update("p1", anyInput),
+    ],
+    [
+      "partners.delete",
+      "delete",
+      "/partners/p1",
+      (m) => m.partners.delete("p1"),
+    ],
+    [
       "policyDefinitions.create",
       "post",
       "/policydefinitions",
@@ -370,6 +395,35 @@ describe("management API v5", () => {
     );
   });
 
+  it("sends the partner with the management JSON-LD context", async () => {
+    let requestBody: any;
+    nock(connector)
+      .put(`${base}/partners/p1`, (body) => {
+        requestBody = body;
+        return true;
+      })
+      .reply(204);
+
+    await v5Client().management.partners.update("p1", {
+      "@type": "Partner",
+      "@id": "p1",
+      identity: "did:web:partner",
+      name: "Partner",
+      properties: { businessId: "BID-0001" },
+      groupIds: ["g1"],
+    });
+
+    expect(requestBody).toStrictEqual({
+      "@context": [MANAGEMENT_V2_CONTEXT],
+      "@type": "Partner",
+      "@id": "p1",
+      identity: "did:web:partner",
+      name: "Partner",
+      properties: { businessId: "BID-0001" },
+      groupIds: ["g1"],
+    });
+  });
+
   describe("v4", () => {
     const v4Client = () =>
       new EdcConnectorClient.Builder()
@@ -395,6 +449,12 @@ describe("management API v5", () => {
       await v4Client().management.dataplanes.list();
 
       expect(scope.isDone()).toBe(true);
+    });
+
+    it("does not support the partners API", async () => {
+      await expect(v4Client().management.partners.get("p1")).rejects.toThrow(
+        "the partners API is not available in management API v4",
+      );
     });
 
     it("does not support querying data planes", async () => {
